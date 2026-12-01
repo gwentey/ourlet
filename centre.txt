@@ -1,1 +1,1 @@
-http://localhost:7070
+https://sturdy-telegram-pwxj94rpwqq299wq-7070.app.github.dev
