@@ -1,14 +1,11 @@
 package fr.paris1.miage.inf2.boutique;
 
-import io.quarkus.hibernate.orm.panache.PanacheEntity;
-import jakarta.persistence.Entity;
-
-/** Un produit dans une taille donnée, avec son stock. */
-@Entity
-public class Variante extends PanacheEntity {
+/** Un article : un produit dans une taille donnée, avec son stock. Fourni : rien à modifier ici. */
+public class Variante {
+    public long id;
     public String produit;
     public String marque;
     public String taille;
     public int prix;
-    public int quantite;
+    public int stock;
 }

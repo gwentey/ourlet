@@ -4,6 +4,8 @@
 2. Dans le terminal, tape `./ouvrir` et donne un nom à ta boutique.
 3. Ta page **Ma boutique** s’ouvre : ce que voient tes clients, ce que le robot vérifie, ta place.
 
+**Séance 2 : l’énoncé est dans `ENONCE.md`.** Pour savoir où tu en es, tape `./verifier`.
+
 Ta boutique est dans `boutique/`. Chaque enregistrement de ton code la met en ligne aussitôt.
 Le contrat que le robot vérifie :
 

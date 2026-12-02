@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Le vérificateur du siège : il teste ta boutique, trou par trou, et te donne ton score.
+cd "$(dirname "$0")"
+JAVA_TOOL_OPTIONS= java -Dstdout.encoding=UTF-8 robot/Verifier.java "http://localhost:${BOUTIQUE_PORT:-8080}" 2>/dev/null

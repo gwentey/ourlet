@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Coupure de courant chez l'hébergeur : ta boutique s'éteint 10 secondes, puis redémarre.
+set -u
+cd "$(dirname "$0")"
+mkdir -p .ourlet
+PORT="${BOUTIQUE_PORT:-8080}"
+
+# Combien de commandes ta boutique a-t-elle en mémoire ? (elle le dit avec GET /commandes)
+compter() {
+  local corps
+  corps="$(curl -s -f --max-time 3 -H 'Accept: application/json' "http://localhost:$PORT/commandes" 2>/dev/null)" || { echo "?"; return; }
+  echo "$corps" | grep -o '"statut"' | wc -l | tr -d ' '
+}
+
+if ! curl -s -o /dev/null --max-time 2 "http://localhost:$PORT/"; then
+  echo "Ta boutique est déjà éteinte. Lance ./ouvrir, puis recommence."; exit 1
+fi
+AVANT="$(compter)"
+echo
+echo "Avant la coupure : $AVANT commandes enregistrées dans ta boutique."
+echo
+echo "COUPURE DE COURANT chez l'hébergeur."
+# le serveur s'arrête net, sans prévenir
+pkill -9 -f "quarkus:dev" >/dev/null 2>&1
+pkill -9 -f "boutique-dev.jar" >/dev/null 2>&1
+for i in 10 9 8 7 6 5 4 3 2 1; do printf "\r  Ta boutique est éteinte. Le courant revient dans %2d s " "$i"; sleep 1; done
+printf "\r  Le courant est revenu. Ta boutique redémarre…                 \n"
+( cd boutique; nohup ./mvnw -B -q quarkus:dev -Ddebug=false -Dquarkus.analytics.disabled=true -Dquarkus.http.port="$PORT" < /dev/null > ../.ourlet/boutique.log 2>&1 & )
+for i in $(seq 1 240); do curl -s -o /dev/null --max-time 2 "http://localhost:$PORT/" && break; sleep 1; done
+if ! curl -s -o /dev/null --max-time 2 "http://localhost:$PORT/"; then
+  echo "Ta boutique ne redémarre pas. Voici la fin du journal :"; tail -25 .ourlet/boutique.log; exit 1
+fi
+APRES="$(compter)"
+echo
+echo "Après la coupure : $APRES commandes enregistrées dans ta boutique."
+echo
+echo "Ton argent est toujours là : regarde ta page Ma boutique."
+echo "Mais les commandes d'avant la coupure, où sont-elles ? Quels colis dois-tu envoyer, et à qui ?"
+echo
