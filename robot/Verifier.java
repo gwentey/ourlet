@@ -2,6 +2,8 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
 
 /**
@@ -22,6 +24,7 @@ public class Verifier {
             System.out.println(ROUGE + "Ta boutique ne répond pas sur " + boutique + "." + FIN + " Lance ./ouvrir, puis recommence.");
             System.exit(1);
         }
+        attendreLeRechargement();
         System.out.println();
         System.out.println(GRAS + "Manche 1 : remplir les rayons" + FIN);
         Rep r = get("/produits");
@@ -75,15 +78,26 @@ public class Verifier {
         return envoyer(HttpRequest.newBuilder(URI.create(boutique + chemin)).timeout(Duration.ofSeconds(5)).header("Content-Type", "application/json").header("Accept", "application/json")
             .POST(HttpRequest.BodyPublishers.ofString(corps)).build());
     }
-    // Juste après un enregistrement, la boutique recharge ton code et répond 503 pendant une ou deux secondes : on patiente.
-    static int essais = 40;
     static Rep envoyer(HttpRequest req) {
-        try {
-            while (true) {
-                HttpResponse<String> r = http.send(req, HttpResponse.BodyHandlers.ofString());
-                if (r.statusCode() != 503 || essais-- <= 0) return new Rep(r.statusCode(), r.body() == null ? "" : r.body());
-                Thread.sleep(500);
-            }
-        } catch (Exception e) { return null; }
+        try { HttpResponse<String> r = http.send(req, HttpResponse.BodyHandlers.ofString()); return new Rep(r.statusCode(), r.body() == null ? "" : r.body()); }
+        catch (Exception e) { return null; }
+    }
+
+    /** Juste après un enregistrement, la boutique recharge ton code : pendant quelques secondes, elle répond 500 ou 503. On attend qu'elle soit stable. */
+    static void attendreLeRechargement() {
+        long dernier;
+        try (var fichiers = Files.walk(Path.of("boutique/src/main/java"))) {
+            dernier = fichiers.filter(p -> p.toString().endsWith(".java")).mapToLong(p -> p.toFile().lastModified()).max().orElse(0);
+        } catch (Exception e) { return; }
+        if (System.currentTimeMillis() - dernier > 10_000) return; // aucun enregistrement récent
+        System.out.println(GRIS + "Ta boutique recharge ton code, un instant…" + FIN);
+        long debut = System.currentTimeMillis(), stableDepuis = 0;
+        while (System.currentTimeMillis() - debut < 15_000) {
+            Rep r = get("/produits");
+            long t = System.currentTimeMillis();
+            if (r == null || r.code() >= 500) stableDepuis = 0; else if (stableDepuis == 0) stableDepuis = t;
+            if (stableDepuis > 0 && t - stableDepuis >= 2_500) return;
+            try { Thread.sleep(400); } catch (InterruptedException e) { return; }
+        }
     }
 }
