@@ -75,8 +75,15 @@ public class Verifier {
         return envoyer(HttpRequest.newBuilder(URI.create(boutique + chemin)).timeout(Duration.ofSeconds(5)).header("Content-Type", "application/json").header("Accept", "application/json")
             .POST(HttpRequest.BodyPublishers.ofString(corps)).build());
     }
+    // Juste après un enregistrement, la boutique recharge ton code et répond 503 pendant une ou deux secondes : on patiente.
+    static int essais = 40;
     static Rep envoyer(HttpRequest req) {
-        try { HttpResponse<String> r = http.send(req, HttpResponse.BodyHandlers.ofString()); return new Rep(r.statusCode(), r.body() == null ? "" : r.body()); }
-        catch (Exception e) { return null; }
+        try {
+            while (true) {
+                HttpResponse<String> r = http.send(req, HttpResponse.BodyHandlers.ofString());
+                if (r.statusCode() != 503 || essais-- <= 0) return new Rep(r.statusCode(), r.body() == null ? "" : r.body());
+                Thread.sleep(500);
+            }
+        } catch (Exception e) { return null; }
     }
 }

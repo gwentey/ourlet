@@ -83,7 +83,7 @@ public class Robot {
             double d = debit;
             if (d <= 0) { dernier = -1; Thread.sleep(200); continue; }
             long k = (long) Math.floor(System.currentTimeMillis() / 1000.0 * d);
-            if (dernier < 0 || k - dernier > 5) dernier = k - 1;
+            if (dernier < 0 || k < dernier || k - dernier > 5) dernier = k - 1; // débit changé par le centre : on repart du client courant
             while (dernier < k) client(++dernier);
             Thread.sleep(5);
         }

@@ -114,7 +114,7 @@ header .chip { margin-left: auto; font-size: 12px; color: #c9c9cd; border: 1px s
     if (f.eteinte) { ko = true; titre = "Ta boutique est éteinte"; texte = "Le robot n’arrive pas à la joindre sur le port 8080. Dans le terminal, relance ./ouvrir."; }
     else if (f.visiteAttente > 1.5) { ko = true; titre = "Ta boutique ne répond plus"; texte = `Un visiteur attend le catalogue depuis ${Math.floor(f.visiteAttente)} s.` + (panne ? " Le transporteur ne répond plus, et ta boutique l’attend." : ""); }
     else if (f.plusVieille > 2) { ko = true; titre = "Tes commandes tournent"; texte = `La plus ancienne attend depuis ${Math.floor(f.plusVieille)} s. Au bout de ${f.patience} s, le client ferme l’onglet.` + (panne ? " Le transporteur ne répond plus, et ta boutique l’attend avant de confirmer." : ""); }
-    else if (!f.produits) { titre = "Ta boutique est ouverte, mais tes rayons sont vides"; texte = `GET /produits répond ${f.statutProduits || "rien"}. Tes clients visitent et repartent sans rien acheter. Le catalogue se code en séance 2.`; }
+    else if (!f.produits) { titre = "Ta boutique est ouverte, mais tes rayons sont vides"; texte = `GET /produits répond ${f.statutProduits || "rien"}. Tes clients visitent et repartent sans rien acheter. Remplis tes rayons : c’est la manche 1.`; }
     else if (!f.servies) { titre = "Ton catalogue s’affiche, mais personne n’a pu commander"; texte = f.erreurs ? "POST /commandes renvoie une erreur : chaque commande ratée est une vente perdue." : "POST /commandes ne confirme pas encore de commande."; }
     else if (panne) { titre = "Ta boutique vend toujours"; texte = "Le transporteur ne répond plus, mais ta boutique confirme quand même les commandes."; }
     else { titre = "Ta boutique vend"; texte = "Chaque commande confirmée te rapporte son prix."; }
@@ -129,6 +129,7 @@ header .chip { margin-left: auto; font-size: 12px; color: #c9c9cd; border: 1px s
     else if (f.plusVieille > 2 && f.attente.length) { const a = f.attente[0]; k = "att" + a[0] + a[1]; $("n-titre").textContent = `Ce que voit ${a[0]}, qui attend depuis le plus longtemps`;
       html = `<div class="qui">Panier de ${esc(a[0])}</div><div class="art">${esc(a[1])} · ${a[2]} €</div><div class="msg attend">Validation de votre commande…</div><div class="barre"><i></i></div><div class="info num"></div>`; }
     else if (!f.produits) { k = "vide"; $("n-titre").textContent = "Ce que voit ton client"; html = `<div class="msg">Aucun article pour l’instant</div><div class="info">Revenez bientôt.</div>`; }
+    else if (!f.servies) { k = "caisse"; $("n-titre").textContent = "Ce que voit ton client"; html = `<div class="msg">Commande impossible</div><div class="info">Les articles s’affichent, mais la commande ne passe pas.</div>`; }
     else { k = "ok"; $("n-titre").textContent = "Ce que voit ton client"; html = `<div class="msg">Commande confirmée</div><div class="info num"></div>`; }
     if (k !== cle) { cle = k; $("n-page").innerHTML = html; }
     const inf = $("n-page").querySelector(".info.num");
